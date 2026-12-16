@@ -1,0 +1,127 @@
+name: CI
+
+# Roda em todo push para main e em todo pull request. Também pode ser chamado por outros workflows
+# (o de release usa `workflow_call` para só publicar a imagem se os testes passarem).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+# Um push novo na mesma branch cancela a execução anterior (economiza minutos do Actions).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"] # 3.11 é a versão da imagem Docker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      # O ffmpeg/ffprobe são necessários para os testes de ponta a ponta (vídeo real, mudo, validação).
+      - name: Instalar ffmpeg
+        run: |
+          # O runner traz o repositório da Microsoft, que às vezes responde 403 e faz o `apt-get update`
+          # falhar (exit 100) mesmo sem ser necessário: o ffmpeg vem do repositório do Ubuntu.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
+          for tentativa in 1 2 3; do
+            sudo apt-get update && break
+            echo "apt-get update falhou (tentativa $tentativa); repetindo..." && sleep 5
+          done
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Formatação (ruff)
+        run: ruff format --check .
+
+      - name: Testes (pytest)
+        run: pytest -q
+
+  frontend:
+    name: Frontend (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Tipos (tsc)
+        run: npm run typecheck
+
+      - name: Testes (vitest)
+        run: npm test
+
+      # `npm run build` roda tsc + vite e grava o resultado em ../app/web.
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Imagem Docker (build + smoke test)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Constrói a mesma imagem de produção (Node compila o frontend, Python serve tudo). Não publica nada.
+      - name: Build da imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: octora:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test (container sobe, /health e a interface respondem)
+        run: |
+          docker run -d --name octora -p 8000:8000 octora:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8000/ | grep -q 'id="root"'
+          # O backend precisa recusar alvos internos (proteção SSRF) mesmo dentro do container.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -F 'url=http://127.0.0.1/x' http://127.0.0.1:8000/debug)
+          test "$code" = "400"
+
+      - name: Logs do container (em caso de falha)
+        if: failure()
+        run: docker logs octora

@@ -1,0 +1,18 @@
+services:
+  web:
+    build: .
+    container_name: OCTORA_app
+    ports:
+      - "8000:8000"
+    environment:
+      # Área temporária dentro do container. Nada é salvo no seu computador:
+      # os arquivos são entregues ao navegador e apagados em seguida.
+      WORK_DIR: /tmp/octora
+      # Ligue APENAS se houver um proxy reverso confiável (Caddy, nginx) na frente do app:
+      # ele passa a usar o X-Forwarded-For para identificar o IP do cliente no limite de requisições.
+      # TRUST_PROXY_HEADERS: "1"
+      # Opcional: manter a área temporária só na memória RAM (nada toca o disco do container).
+      # Atenção: vídeos grandes consomem RAM; ajuste o tamanho conforme sua necessidade.
+      # tmpfs:
+      #   - /tmp/octora:size=2g,uid=1000
+    restart: unless-stopped

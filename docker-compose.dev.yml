@@ -1,0 +1,29 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: OCTORA_API_dev
+    volumes:
+      - ./app:/code/app
+    environment:
+      WORK_DIR: /tmp/octora
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-slim
+    container_name: OCTORA_FRONTEND_dev
+    working_dir: /frontend
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/frontend
+      - frontend_node_modules:/frontend/node_modules
+    environment:
+      OCTORA_API: http://api:8000
+    depends_on:
+      - api
+
+volumes:
+  frontend_node_modules:

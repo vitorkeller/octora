@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tipografia auto-hospedada pelo build (sem CDN): Inter para UI e IBM Plex Mono para dados técnicos. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* Preto e branco; cor só em pontos pontuais (foco, status, progresso, ícones das abas). */
+:root {
+  --background: #ffffff;
+  --foreground: #0b0b0b;
+  --card: #f6f6f6;
+  --card-foreground: #0b0b0b;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0b;
+  --primary: #0b0b0b;
+  --primary-foreground: #ffffff;
+  --secondary: #efefef;
+  --secondary-foreground: #0b0b0b;
+  --muted: #e4e4e4;
+  --muted-foreground: #666666;
+  --accent: #efefef;
+  --accent-foreground: #0b0b0b;
+  --destructive: #c8283a;
+  --border: #e2e2e2;
+  --border-strong: #c9c9c9;
+  --input: #c9c9c9;
+  --ring: #1d5fe0;
+  --ok: #12804a;
+  --warn: #a86a00;
+  --info: #1d5fe0;
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #f4f4f4;
+  --card: #111111;
+  --card-foreground: #f4f4f4;
+  --popover: #181818;
+  --popover-foreground: #f4f4f4;
+  --primary: #f2f2f2;
+  --primary-foreground: #000000;
+  --secondary: #181818;
+  --secondary-foreground: #f4f4f4;
+  --muted: #222222;
+  --muted-foreground: #8d8d8d;
+  --accent: #222222;
+  --accent-foreground: #f4f4f4;
+  --destructive: #ff5c6c;
+  --border: #262626;
+  --border-strong: #3a3a3a;
+  --input: #3a3a3a;
+  --ring: #4d8dff;
+  --ok: #3ddc84;
+  --warn: #f5b942;
+  --info: #4d8dff;
+}
+
+@theme inline {
+  --font-sans:
+    "Inter Variable", "Inter", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-ui:
+    "Inter Variable", "Inter", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@keyframes octora-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+    margin: 0;
+    min-height: 100vh;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  code {
+    @apply rounded-md bg-secondary px-1.5 py-px font-mono text-[0.85em];
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

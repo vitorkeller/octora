@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="octora: baixe vídeos (e imagens) de páginas web — cole o link, escolha a qualidade e baixe."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <title>octora</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <script>
+      /* Aplica o tema salvo antes da pintura para evitar "flash" de cor. */
+      (function () {
+        var theme = "auto";
+        try {
+          var raw = localStorage.getItem("octora.settings");
+          var saved = raw ? JSON.parse(raw).theme : "auto";
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch (e) {}
+        var dark =
+          theme === "dark" ||
+          (theme === "auto" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

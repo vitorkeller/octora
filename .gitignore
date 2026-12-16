@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend (React + Vite)
+node_modules/
+frontend/dist/
+# saída do build: gerada por `npm run build` (dentro de frontend/)
+app/web/
+*.tsbuildinfo
+vite.config.d.ts
+
+# Ambiente / segredos
+.env
+*.env
+
+# O projeto não salva arquivos de forma permanente: nada de pastas de download no repositório
+downloads/
+*.part
+*.ytdl
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
