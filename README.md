@@ -183,7 +183,7 @@ cd frontend && npm run dev                         # http://localhost:5173 (API 
 | `PORT` | `8000` | Porta usada no container (`Dockerfile`) |
 | `TRUST_PROXY_HEADERS` | desligado | `1` para usar o `X-Forwarded-For` no limite por IP. **Ligue só atrás de um proxy reverso confiável** (Caddy, nginx) |
 
-+Os limites (`MAX_CONCURRENT_DOWNLOADS`=3, `MAX_DOWNLOAD_BYTES`=6 GiB, `MAX_VIDEO_DURATION_SECONDS`=4 h, `MAX_WORK_DIR_BYTES`=10 GiB, `RATE_LIMIT_MAX_REQUESTS`=20 por `RATE_LIMIT_WINDOW_SECONDS`=60) ficam em `app/config.py`.
+Os limites (`MAX_CONCURRENT_DOWNLOADS`=3, `MAX_DOWNLOAD_BYTES`=6 GiB, `MAX_VIDEO_DURATION_SECONDS`=4 h, `MAX_WORK_DIR_BYTES`=10 GiB, `RATE_LIMIT_MAX_REQUESTS`=20 por `RATE_LIMIT_WINDOW_SECONDS`=60) ficam em `app/config.py`.
 
 ## Rotas
 
@@ -231,7 +231,6 @@ Os testes não acessam a internet: os endereços de loopback só são liberados 
 - **Entrega única:** `/file/{token}` serve o arquivo uma vez, se a conexão cair no meio, é preciso baixar de novo.
 - **Sites que bloqueiam IPs de datacenter** (comum em hospedagem gratuita) podem recusar o servidor mesmo com tudo certo. O app diagnostica o bloqueio, mas não o contorna.
 - **Sem runtime JavaScript na imagem Docker:** alguns extratores recentes do yt-dlp precisam de um (por exemplo Deno/Node). Instalar o extra `yt-dlp[default]` e um runtime JS na imagem é recomendado, mas **não foi testado**.
-- **A imagem Docker não foi construída no ambiente da revisão** (sem Docker disponível), os testes rodam direto com Python e Node.
 
 ## Arquivos temporários e privacidade
 
